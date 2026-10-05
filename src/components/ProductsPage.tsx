@@ -141,7 +141,7 @@ export const ProductsPage: React.FC<{
       </div>
 
       {/* Search, Filter & Sort Controls Bar */}
-      <div className="bg-white rounded-3xl border border-stone-200/80 p-4 shadow-2xs flex flex-col lg:flex-row items-center justify-between gap-4 dark:bg-slate-950 dark:border-slate-700">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/80 p-3 sm:p-4 shadow-2xs flex flex-col lg:flex-row items-center justify-between gap-3 sm:gap-4 dark:bg-slate-950 dark:border-slate-700">
         {/* Search Bar */}
         <div className="relative w-full sm:w-72">
           <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -163,17 +163,17 @@ export const ProductsPage: React.FC<{
         </div>
 
         {/* Filter Summary & Sort */}
-        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto text-xs">
+        <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center justify-between sm:justify-end gap-3 w-full sm:w-auto text-xs">
           <span className="text-stone-500 font-normal">
             Showing <b className="text-stone-900 font-semibold">{filteredProducts.length}</b> products
           </span>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex items-center gap-2 w-full min-[420px]:w-auto">
 
 
             <button
               onClick={() => setShowFilterDrawer(!showFilterDrawer)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition border ${priceRange < 1500
+              className={`min-w-0 justify-center px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition border ${priceRange < 1500
                 ? 'bg-stone-900 text-white border-stone-900 font-bold'
                 : 'bg-stone-50 text-stone-700 hover:bg-stone-100 border-stone-200'
                 }`}
@@ -184,7 +184,7 @@ export const ProductsPage: React.FC<{
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-3 py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 text-stone-800 font-medium focus:outline-none focus:border-stone-800"
+              className="min-w-0 w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 text-stone-800 font-medium focus:outline-none focus:border-stone-800"
             >
               <option value="featured">Featured / Popular</option>
               <option value="price-low">Price: Low to High</option>
@@ -249,13 +249,13 @@ export const ProductsPage: React.FC<{
           </div>
         </div>
       ) : isLoading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 min-[520px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {Array.from({ length: 8 }).map((_, index) => (
             <div key={index} className="rounded-3xl border border-stone-200 bg-stone-100 p-4 animate-pulse dark:border-slate-700 dark:bg-slate-900" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 min-[520px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {filteredProducts.map((p) => {
             const qty = getCartQuantity(p.product_id);
             const saved = isInWishlist(p.product_id);
@@ -263,7 +263,7 @@ export const ProductsPage: React.FC<{
             return (
               <div
                 key={p.product_id}
-                className="product-card relative overflow-hidden rounded-[28px] border border-stone-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_70px_-30px_rgba(15,23,42,0.25)] dark:border-slate-700 dark:bg-slate-950 card-animated"
+                className="product-card relative min-w-0 overflow-hidden rounded-2xl sm:rounded-[28px] border border-stone-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_70px_-30px_rgba(15,23,42,0.25)] dark:border-slate-700 dark:bg-slate-950 card-animated"
               >
                 {/* Discount Badge */}
                 {p.discount > 0 && (
@@ -275,7 +275,7 @@ export const ProductsPage: React.FC<{
                 {/* Wishlist Heart */}
                 <button
                   onClick={(e) => { e.stopPropagation(); toggleWishlist(p.product_id); }}
-                  className={`absolute top-3 right-3 z-10 w-10 h-10 rounded-full flex items-center justify-center transition shadow-sm border ${saved
+                  className={`absolute top-3 right-3 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition shadow-sm border ${saved
                     ? 'bg-rose-500 text-white border-rose-400'
                     : 'bg-white/90 text-stone-400 hover:text-rose-500 border-stone-200 dark:bg-slate-900 dark:border-slate-700'
                     }`}
@@ -287,7 +287,7 @@ export const ProductsPage: React.FC<{
                 {/* Image */}
                 <div
                   onClick={() => setSelectedProductForView(p)}
-                  className="cursor-pointer bg-stone-50 flex items-center justify-center h-44 overflow-hidden border-b border-stone-100"
+                  className="cursor-pointer bg-stone-50 flex items-center justify-center h-40 sm:h-44 overflow-hidden border-b border-stone-100"
                 >
                   {p.image ? (
                     <img
@@ -307,7 +307,7 @@ export const ProductsPage: React.FC<{
                 </div>
 
                 {/* Body */}
-                <div className="p-3.5 flex flex-col flex-1 gap-2.5">
+                <div className="min-w-0 p-3 sm:p-3.5 flex flex-col flex-1 gap-2.5">
                   <div>
                     <div className="flex items-center gap-1.5 mb-1">
                       <span className="veg-badge" title="Pure Veg" />
@@ -315,7 +315,7 @@ export const ProductsPage: React.FC<{
                     </div>
                     <h3
                       onClick={() => setSelectedProductForView(p)}
-                      className="cursor-pointer font-bold text-sm text-stone-900 line-clamp-1 hover:text-amber-800 transition"
+                      className="cursor-pointer font-bold text-sm text-stone-900 line-clamp-2 sm:line-clamp-1 hover:text-amber-800 transition"
                     >
                       {p.product_name}
                     </h3>
@@ -345,7 +345,7 @@ export const ProductsPage: React.FC<{
 
                     {/* Action */}
                     {qty === 0 ? (
-                      <div className="grid grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-1.5">
                         <button
                           onClick={() => addToCart(p, 1)}
                           disabled={p.stock === 0}
