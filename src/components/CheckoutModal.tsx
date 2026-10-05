@@ -50,7 +50,8 @@ export const CheckoutModal: React.FC = () => {
 
   const subtotal = cartTotal;
   const gstTax = subtotal * 0.05;
-  const grandTotal = subtotal + gstTax;
+  const deliveryCharge = 60;
+  const grandTotal = subtotal + gstTax + deliveryCharge;
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -272,6 +273,10 @@ export const CheckoutModal: React.FC = () => {
                 <div className="flex justify-between text-amber-200/80">
                   <span>Estimated GST Tax (5% CGST+SGST):</span>
                   <span className="font-mono font-bold">+{formatINR(gstTax ?? 0)}</span>
+                </div>
+                <div className="flex justify-between text-amber-200/80">
+                  <span>Delivery Charge:</span>
+                  <span className="font-mono font-bold">+{formatINR(deliveryCharge)}</span>
                 </div>
                 <div className="flex justify-between text-base font-extrabold text-white border-t border-amber-500/30 pt-2.5">
                   <span>Total Payable:</span>

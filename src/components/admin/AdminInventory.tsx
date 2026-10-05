@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 import { Product, Supplier } from '../../types';
 import { formatINR } from '../../utils/currency';
-import { findProductByBarcode } from '../../utils/barcode';
+import { findProductsByBarcode } from '../../utils/barcode';
 import {
   Boxes,
   AlertTriangle,
@@ -56,6 +56,7 @@ export const AdminInventory: React.FC = () => {
   const [scannedCodeInput, setScannedCodeInput] = useState('');
   const [highlightedProductId, setHighlightedProductId] = useState<string | null>(null);
   const [scannedProduct, setScannedProduct] = useState<Product | null>(null);
+  const [barcodeMatches, setBarcodeMatches] = useState<Product[]>([]);
   const [isScanningActive, setIsScanningActive] = useState(false);
   const [selectedScanProductIds, setSelectedScanProductIds] = useState<string[]>([]);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
@@ -125,37 +126,46 @@ export const AdminInventory: React.FC = () => {
 
     setIsScanningActive(true);
 
-    setTimeout(() => {
+    setTimeout(async () => {
       setIsScanningActive(false);
-      const matched = findProductByBarcode(products, codeToSearch, selectedScanProductIds);
+      const matches = findProductsByBarcode(products, codeToSearch);
 
-      if (matched) {
-        if (selectedScanProductIds.includes(matched.product_id)) {
-          addToast('Already Added', `${matched.product_name} is already selected in this scan set and will not appear again.`, 'error');
-          return;
-        }
-
-        setSelectedScanProductIds((prev) => [...prev, matched.product_id]);
-        setScannedProduct(matched);
-        setHighlightedProductId(matched.product_id);
-        setShowOnlyLowStock(false);
-
-        addToast(
-          'Barcode Item Located!',
-          `Matched ${matched.product_name} (${matched.product_id}) | Stock: ${matched.stock} units`
-        );
-
-        setTimeout(() => {
-          const rowElem = document.getElementById(`product-row-${matched.product_id}`);
-          if (rowElem) {
-            rowElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }, 300);
+      if (matches.length === 1) {
+        await addScannedProduct(matches[0]);
+      } else if (matches.length > 1) {
+        setBarcodeMatches(matches);
+        setScannedProduct(null);
+        addToast('Choose Product', `${matches.length} products share this printed barcode. Select the scanned product to add one unit.`);
       } else {
         setScannedProduct(null);
+        setBarcodeMatches([]);
         addToast('Scan Error', `No inventory item matches SKU/Barcode "${codeToSearch}".`, 'error');
       }
     }, 400);
+  };
+
+  const addScannedProduct = async (product: Product) => {
+    setBarcodeMatches([]);
+    setSelectedScanProductIds((prev) => prev.includes(product.product_id) ? prev : [...prev, product.product_id]);
+    setScannedProduct(product);
+    setHighlightedProductId(product.product_id);
+    setShowOnlyLowStock(false);
+
+    try {
+      const updatedProduct = await api.incrementProductStock(product.product_id);
+      setProducts((current) => current.map((item) => item.product_id === updatedProduct.product_id
+        ? { ...item, stock: Math.max(item.stock, updatedProduct.stock) }
+        : item));
+      setScannedProduct(updatedProduct);
+      addToast('Inventory Updated', `${updatedProduct.product_name}: stock increased to ${updatedProduct.stock} units.`);
+    } catch (error: any) {
+      addToast('Stock Update Failed', error.message || 'Could not add this scan to inventory.', 'error');
+    }
+
+    setTimeout(() => {
+      const rowElem = document.getElementById(`product-row-${product.product_id}`);
+      if (rowElem) rowElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
   };
 
   const fetchData = async () => {
@@ -289,6 +299,7 @@ export const AdminInventory: React.FC = () => {
     setIsScanModeOpen(false);
     setSelectedScanProductIds([]);
     setScannedProduct(null);
+    setBarcodeMatches([]);
     setScannedCodeInput('');
     setCameraError('');
   };
@@ -848,6 +859,25 @@ export const AdminInventory: React.FC = () => {
                 )}
               </div>
             </div>
+
+            {barcodeMatches.length > 1 && (
+              <div className="space-y-2 rounded-xl border border-amber-500/40 bg-slate-950 p-3">
+                <p className="text-xs font-bold text-amber-200">Select the scanned product to add one unit to stock:</p>
+                <div className="max-h-48 space-y-1.5 overflow-y-auto">
+                  {barcodeMatches.map((product) => (
+                    <button
+                      key={product.product_id}
+                      type="button"
+                      onClick={() => addScannedProduct(product)}
+                      className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-left text-xs text-white hover:border-amber-400 hover:bg-slate-800"
+                    >
+                      <span className="font-semibold">{product.product_name}</span>
+                      <span className="shrink-0 font-mono text-amber-300">Stock: {product.stock} <Plus className="inline h-3 w-3" /> 1</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Last Scanned Result Card */}
             {scannedProduct && (

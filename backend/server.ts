@@ -42,6 +42,10 @@ import AdminModel from '../src/models/Admin';
 import CustomerModel from '../src/models/Customer';
 import EmployeeModel from '../src/models/Employee';
 import PasswordResetTokenModel from '../src/models/PasswordResetToken';
+import { rilaLadduProducts } from '../src/data/rilaLadduProducts';
+import { rilaJellyProducts } from '../src/data/rilaJellyProducts.js';
+
+const rilaSeedProducts = [...rilaLadduProducts, ...rilaJellyProducts];
 
 type FallbackState = {
   admins: any[];
@@ -125,7 +129,8 @@ function createFallbackState(): FallbackState {
         featured: true,
         specifications: { weight: '300g' },
         createdAt: now
-      }
+      },
+      ...rilaSeedProducts.map((product) => ({ ...product, createdAt: now }))
     ],
     orders: [],
     bills: [],
@@ -169,12 +174,12 @@ async function ensureUniqueBarcode(barcode: string, excludeProductId?: string) {
     return;
   }
 
-  const duplicate = await ProductModel.findOne({
+  const existingProducts = await ProductModel.find({
     barcode: { $exists: true, $ne: '' },
     product_id: excludeProductId ? { $ne: excludeProductId } : { $ne: null }
-  }).lean();
+  }).select('barcode').lean();
 
-  if (duplicate && normalizeBarcode(duplicate.barcode || '') === normalized) {
+  if (existingProducts.some((product) => normalizeBarcode(product.barcode || '') === normalized)) {
     throw new Error('This barcode is already assigned to another product. Please use a unique barcode for each item.');
   }
 }
@@ -230,6 +235,35 @@ async function seedDatabase() {
       );
     })
   );
+
+  await Promise.all(rilaSeedProducts.map(async (product) => {
+    const existing = await ProductModel.findOne({
+      admin_owner: product.admin_owner,
+      product_name: product.product_name
+    }).select('product_id').lean();
+
+    if (existing) {
+      await ProductModel.updateOne(
+        { product_id: existing.product_id },
+        {
+          $set: {
+            barcode: product.barcode,
+            category: product.category,
+            price: product.price,
+            original_price: product.original_price,
+            specifications: product.specifications
+          }
+        }
+      );
+      return;
+    }
+
+    await ProductModel.findOneAndUpdate(
+      { product_id: product.product_id },
+      { $setOnInsert: product },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+    );
+  }));
 }
 
 
@@ -948,7 +982,12 @@ export async function startServer(app: express.Express, shouldListen = true) {
       const updateData = { ...req.body };
       if (updateData.barcode !== undefined) updateData.barcode = String(updateData.barcode || '').trim();
       if (updateData.barcode) {
-        await ensureUniqueBarcode(updateData.barcode, req.params.id);
+        const currentProduct = isFallbackMode(lastDbError)
+          ? fallbackState.products.find((item) => item.product_id === req.params.id)
+          : await ProductModel.findOne({ product_id: req.params.id }).select('barcode').lean();
+        if (normalizeBarcode(currentProduct?.barcode || '') !== normalizeBarcode(updateData.barcode)) {
+          await ensureUniqueBarcode(updateData.barcode, req.params.id);
+        }
       }
       if (updateData.price !== undefined) updateData.price = Number(updateData.price);
       if (updateData.stock !== undefined) updateData.stock = Number(updateData.stock);
@@ -970,6 +1009,27 @@ export async function startServer(app: express.Express, shouldListen = true) {
       if (!product) {
         return res.status(404).json({ error: 'Product not found' });
       }
+      res.json(product);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.post('/api/products/:id/scan', async (req, res) => {
+    try {
+      if (isFallbackMode(lastDbError)) {
+        const product = fallbackState.products.find((item) => item.product_id === req.params.id);
+        if (!product) return res.status(404).json({ error: 'Product not found' });
+        product.stock = Number(product.stock || 0) + 1;
+        return res.json(clone(product));
+      }
+
+      const product = await ProductModel.findOneAndUpdate(
+        { product_id: req.params.id },
+        { $inc: { stock: 1 } },
+        { returnDocument: 'after' }
+      );
+      if (!product) return res.status(404).json({ error: 'Product not found' });
       res.json(product);
     } catch (err: any) {
       res.status(500).json({ error: err.message });
@@ -1075,7 +1135,8 @@ export async function startServer(app: express.Express, shouldListen = true) {
 
           const subtotal = (adminItems as any[]).reduce((acc: number, it: any) => acc + it.price * it.quantity, 0);
           const gst_amount = Number((subtotal * 0.05).toFixed(2));
-          const total_amount = Number((subtotal + gst_amount).toFixed(2));
+          const delivery_charge = orderIndex === 0 ? 60 : 0;
+          const total_amount = Number((subtotal + gst_amount + delivery_charge).toFixed(2));
 
           const suffix = `${Date.now().toString().slice(-4)}${orderIndex}`;
           const subOrderId = `ORD-${suffix}`;
@@ -1110,6 +1171,7 @@ export async function startServer(app: express.Express, shouldListen = true) {
             items: adminItems,
             subtotal,
             gst_amount,
+            delivery_charge,
             discount_amount: 0,
             total_amount,
             admin_id: adminId,
@@ -1159,6 +1221,7 @@ export async function startServer(app: express.Express, shouldListen = true) {
             })),
             subtotal,
             tax_gst: gst_amount,
+            delivery_charge,
             discount_total: 0,
             grand_total: total_amount,
             payment_method: newOrder.payment_method,
@@ -1196,7 +1259,8 @@ export async function startServer(app: express.Express, shouldListen = true) {
 
         const subtotal = adminItems.reduce((acc: number, it: any) => acc + it.price * it.quantity, 0);
         const gst_amount = Number((subtotal * 0.05).toFixed(2));
-        const total_amount = Number((subtotal + gst_amount).toFixed(2));
+        const delivery_charge = orderIndex === 0 ? 60 : 0;
+        const total_amount = Number((subtotal + gst_amount + delivery_charge).toFixed(2));
 
         const suffix = `${Date.now().toString().slice(-4)}${orderIndex}`;
         const subOrderId = `ORD-${suffix}`;
@@ -1224,6 +1288,7 @@ export async function startServer(app: express.Express, shouldListen = true) {
           items: adminItems,
           subtotal,
           gst_amount,
+          delivery_charge,
           discount_amount: 0,
           total_amount,
           admin_id: adminId,
@@ -1275,6 +1340,7 @@ export async function startServer(app: express.Express, shouldListen = true) {
           })),
           subtotal,
           tax_gst: gst_amount,
+          delivery_charge,
           discount_total: 0,
           grand_total: total_amount,
           payment_method: newOrder.payment_method,

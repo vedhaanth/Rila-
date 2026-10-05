@@ -87,6 +87,7 @@ export interface Order {
   items: OrderItem[];
   subtotal: number;
   gst_amount: number;
+  delivery_charge?: number;
   discount_amount: number;
   total_amount: number;
   admin_id: AdminId; // The admin who processes this sub-order
@@ -126,6 +127,7 @@ export interface Bill {
   items?: BillProductItem[];
   subtotal: number;
   tax_gst?: number;
+  delivery_charge?: number;
   cgst?: number;
   sgst?: number;
   discount?: number;

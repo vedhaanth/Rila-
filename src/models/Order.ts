@@ -38,6 +38,7 @@ const OrderSchema: Schema = new Schema(
     items: [OrderItemSchema],
     subtotal: { type: Number, required: true },
     gst_amount: { type: Number, required: true },
+    delivery_charge: { type: Number, default: 0 },
     discount_amount: { type: Number, default: 0 },
     total_amount: { type: Number, required: true },
     admin_id: { type: String, required: true },

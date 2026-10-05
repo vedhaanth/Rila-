@@ -61,6 +61,7 @@ export const InvoiceModal: React.FC = () => {
 
   const subtotal = ((viewingInvoice as Order).subtotal ?? (viewingInvoice as Bill).subtotal) ?? 0;
   const taxGst = ((viewingInvoice as Order).gst_amount ?? (viewingInvoice as Bill).tax_gst) ?? 0;
+  const deliveryCharge = ((viewingInvoice as Order).delivery_charge ?? (viewingInvoice as Bill).delivery_charge) ?? 0;
   const grandTotal = ((viewingInvoice as Order).total_amount ?? (viewingInvoice as Bill).grand_total) ?? 0;
   const bill = viewingInvoice as Bill;
   const previousBalanceDue = isBill ? (bill.previous_balance_due ?? 0) : 0;
@@ -241,6 +242,12 @@ export const InvoiceModal: React.FC = () => {
                 <span>GST Tax (5%):</span>
                 <span className="font-mono">+{formatINR(taxGst ?? 0)}</span>
               </div>
+              {deliveryCharge > 0 && (
+                <div className="flex justify-between text-slate-700">
+                  <span>Delivery Charge:</span>
+                  <span className="font-mono">+{formatINR(deliveryCharge)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-base font-extrabold text-slate-900 border-t-2 border-slate-900 pt-2 font-serif-display">
                 <span>Grand Total:</span>
                 <span className="font-mono text-amber-700 font-black">{formatINR(grandTotal ?? 0)}</span>

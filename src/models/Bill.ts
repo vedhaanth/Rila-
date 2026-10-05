@@ -35,6 +35,7 @@ const BillSchema: Schema = new Schema(
     items: [BillProductItemSchema],
     subtotal: { type: Number, required: true },
     tax_gst: { type: Number, default: 0 },
+    delivery_charge: { type: Number, default: 0 },
     cgst: { type: Number },
     sgst: { type: Number },
     discount: { type: Number, default: 0 },

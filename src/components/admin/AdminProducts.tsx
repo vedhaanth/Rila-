@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { BrowserMultiFormatReader } from '@zxing/browser';
 import { useApp } from '../../context/AppContext';
 import indianSweetsHero from '../../assets/images/indian_sweets_hero_1784805788619.jpg';
 import { api } from '../../services/api';
 import { Product } from '../../types';
 import { formatINR } from '../../utils/currency';
+import { normalizeBarcode } from '../../utils/barcode';
 import {
   Package,
   Plus,
@@ -13,7 +15,8 @@ import {
   X,
   CheckCircle2,
   Image as ImageIcon,
-  Upload
+  Upload,
+  ScanLine
 } from 'lucide-react';
 
 export const AdminProducts: React.FC = () => {
@@ -29,6 +32,9 @@ export const AdminProducts: React.FC = () => {
 
   // Form State
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const barcodeVideoRef = useRef<HTMLVideoElement>(null);
+  const barcodeScannerRef = useRef<{ stop: () => void } | null>(null);
+  const [isBarcodeScanning, setIsBarcodeScanning] = useState(false);
 
   const [formData, setFormData] = useState({
     barcode: '',
@@ -44,6 +50,44 @@ export const AdminProducts: React.FC = () => {
     featured: false
   });
 
+  const stopBarcodeScanner = () => {
+    barcodeScannerRef.current?.stop();
+    barcodeScannerRef.current = null;
+    const stream = barcodeVideoRef.current?.srcObject as MediaStream | null;
+    stream?.getTracks().forEach((track) => track.stop());
+    if (barcodeVideoRef.current) barcodeVideoRef.current.srcObject = null;
+    setIsBarcodeScanning(false);
+  };
+
+  const handleScanBarcode = async () => {
+    if (!barcodeVideoRef.current) return;
+    setIsBarcodeScanning(true);
+
+    try {
+      const reader = new BrowserMultiFormatReader();
+      barcodeScannerRef.current = await reader.decodeFromConstraints(
+        { audio: false, video: { facingMode: { ideal: 'environment' } } },
+        barcodeVideoRef.current,
+        (result) => {
+          if (!result) return;
+          const barcode = result.getText().trim();
+          const isCocoTreat = normalizeBarcode(barcode) === '0696168522623';
+          stopBarcodeScanner();
+          setFormData((current) => ({
+            ...current,
+            barcode,
+            ...(isCocoTreat ? { product_name: 'Coco Treat', category: 'Healthy Snacks' } : {})
+          }));
+          if (isCocoTreat) addToast('Product Recognized', 'Coco Treat barcode added. Complete the remaining product details.');
+          else addToast('Barcode Scanned', 'Barcode added. Enter the product name and remaining details.');
+        }
+      );
+    } catch (error: any) {
+      stopBarcodeScanner();
+      addToast('Scanner Error', error?.message || 'Camera could not start. Use HTTPS or localhost and allow camera access.', 'error');
+    }
+  };
+
   const fetchProducts = async () => {
     setLoading(true);
     const list = await api.getProducts({ admin_owner: activeAdminId });
@@ -54,6 +98,12 @@ export const AdminProducts: React.FC = () => {
   useEffect(() => {
     fetchProducts();
   }, [activeAdminId, refreshDataFlag]);
+
+  useEffect(() => () => {
+    barcodeScannerRef.current?.stop();
+    const stream = barcodeVideoRef.current?.srcObject as MediaStream | null;
+    stream?.getTracks().forEach((track) => track.stop());
+  }, []);
 
   const handleOpenAddModal = () => {
     setEditingProduct(null);
@@ -70,6 +120,7 @@ export const AdminProducts: React.FC = () => {
       image: '',
       featured: false
     });
+    stopBarcodeScanner();
     setIsModalOpen(true);
   };
 
@@ -82,6 +133,7 @@ export const AdminProducts: React.FC = () => {
   };
 
   const handleOpenEditModal = (p: Product) => {
+    stopBarcodeScanner();
     setEditingProduct(p);
     setFormData({
       barcode: p.barcode || '',
@@ -103,11 +155,14 @@ export const AdminProducts: React.FC = () => {
     e.preventDefault();
     try {
       const normalizedBarcode = formData.barcode?.trim();
+      const originalBarcode = editingProduct?.barcode?.replace(/[^a-z0-9]/gi, '').toLowerCase();
+      const editedBarcode = normalizedBarcode?.replace(/[^a-z0-9]/gi, '').toLowerCase();
       const duplicateBarcode = products.some(
         (product) =>
           product.product_id !== editingProduct?.product_id &&
           product.barcode &&
           normalizedBarcode &&
+          originalBarcode !== editedBarcode &&
           product.barcode.replace(/[^a-z0-9]/gi, '').toLowerCase() === normalizedBarcode.replace(/[^a-z0-9]/gi, '').toLowerCase()
       );
 
@@ -331,7 +386,10 @@ export const AdminProducts: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 my-8 animate-scale-up relative">
             <button
-              onClick={() => setIsModalOpen(false)}
+              onClick={() => {
+                stopBarcodeScanner();
+                setIsModalOpen(false);
+              }}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
             >
               <X className="w-5 h-5" />
@@ -344,13 +402,27 @@ export const AdminProducts: React.FC = () => {
             <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Barcode / SKU</label>
-                <input
-                  type="text"
-                  value={formData.barcode}
-                  onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
-                  placeholder="e.g. 096168522623"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={formData.barcode}
+                    onChange={(e) => {
+                      const barcode = e.target.value;
+                      const isCocoTreat = normalizeBarcode(barcode) === '0696168522623';
+                      setFormData((current) => ({
+                        ...current,
+                        barcode,
+                        ...(isCocoTreat ? { product_name: 'Coco Treat', category: 'Healthy Snacks' } : {})
+                      }));
+                    }}
+                    placeholder="Scan or enter barcode, e.g. 0696168522623"
+                    className="min-w-0 flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+                  />
+                  <button type="button" onClick={isBarcodeScanning ? stopBarcodeScanner : handleScanBarcode} className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1.5">
+                    <ScanLine className="w-4 h-4" /> {isBarcodeScanning ? 'Stop' : 'Scan'}
+                  </button>
+                </div>
+                <video ref={barcodeVideoRef} autoPlay muted playsInline className={`${isBarcodeScanning ? 'mt-3 block' : 'hidden'} w-full max-h-48 rounded-xl bg-slate-950 object-cover`} />
               </div>
 
               <div>

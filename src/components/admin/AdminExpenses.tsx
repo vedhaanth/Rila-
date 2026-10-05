@@ -43,6 +43,7 @@ export const AdminExpenses: React.FC = () => {
   const [vendorFilter, setVendorFilter] = useState('All');
   const [paymentFilter, setPaymentFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [dateSortOrder, setDateSortOrder] = useState<'newest' | 'oldest'>('newest');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -147,6 +148,9 @@ export const AdminExpenses: React.FC = () => {
     const matchesPayment = paymentFilter === 'All' || expense.payment_method === paymentFilter;
     const matchesStatus = statusFilter === 'All' || expense.payment_status === statusFilter;
     return matchesSearch && matchesCategory && matchesVendor && matchesPayment && matchesStatus;
+  }).sort((first, second) => {
+    const dateDifference = new Date(first.date).getTime() - new Date(second.date).getTime();
+    return dateSortOrder === 'newest' ? -dateDifference : dateDifference;
   });
 
   const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899'];
@@ -190,11 +194,12 @@ export const AdminExpenses: React.FC = () => {
             <h3 className="font-bold text-slate-900 dark:text-white text-base">Expense Ledger</h3>
             <div className="flex items-center gap-2 text-xs text-slate-500"><Filter className="w-3.5 h-3.5" /> Filtered {filteredExpenses.length} records</div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
             <div className="relative"><Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" /><input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search vendor / invoice" className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:placeholder:text-slate-500 text-sm" /></div>
             <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 text-sm"><option value="All">All Categories</option>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select>
             <select value={vendorFilter} onChange={(e) => setVendorFilter(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 text-sm"><option value="All">All Vendors</option>{suppliers.map((supplier) => <option key={supplier.supplier_id} value={supplier.supplier_name}>{supplier.supplier_name}</option>)}</select>
             <select value={paymentFilter} onChange={(e) => setPaymentFilter(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 text-sm"><option value="All">All Payments</option>{paymentMethods.map((method) => <option key={method} value={method}>{method}</option>)}</select>
+            <select aria-label="Sort expenses by date" value={dateSortOrder} onChange={(e) => setDateSortOrder(e.target.value as 'newest' | 'oldest')} className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 text-sm"><option value="newest">Date: Newest first</option><option value="oldest">Date: Oldest first</option></select>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">

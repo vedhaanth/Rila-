@@ -135,6 +135,12 @@ export const api = {
     return await res.json();
   },
 
+  async incrementProductStock(id: string): Promise<Product> {
+    const res = await fetch(`${API_BASE}/products/${id}/scan`, { method: 'POST' });
+    if (!res.ok) throw new Error('Failed to add scanned item to stock');
+    return await res.json();
+  },
+
   async deleteProduct(id: string): Promise<boolean> {
     const res = await fetch(`${API_BASE}/products/${id}`, { method: 'DELETE' });
     return res.ok;
