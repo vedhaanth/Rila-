@@ -4,13 +4,14 @@ import { Product } from '../types';
 import { formatINR } from '../utils/currency';
 import {
   ShoppingBag,
+  House,
+  Store,
   Search,
   User,
   Mail,
   LogOut,
   PackageCheck,
   ChevronDown,
-  Menu,
   X,
   MapPin,
   Clock,
@@ -40,7 +41,6 @@ export const CustomerNavbar: React.FC<{
     theme
   } = useApp();
 
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [isSearchActive, setIsSearchActive] = useState(false);
@@ -98,10 +98,11 @@ export const CustomerNavbar: React.FC<{
   const wishlistCount = wishlist.length;
 
   return (
+    <>
     <header className={`sticky top-0 z-40 font-sans transition-all duration-300 ${isScrolled ? 'bg-white/80 backdrop-blur-xl shadow-[0_12px_35px_-20px_rgba(15,23,42,0.35)] border-b border-stone-200/80' : 'bg-transparent'} ${theme === 'dark' ? 'text-slate-100' : 'text-slate-900'}`}>
 
       {/* Utility top bar */}
-      <div className="bg-stone-950 text-stone-300 py-1.5 px-4">
+      <div className="hidden sm:block bg-stone-950 text-stone-300 py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between text-[11px]">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1 text-amber-400 font-semibold">
@@ -129,9 +130,14 @@ export const CustomerNavbar: React.FC<{
           </div>
         </div>
       </div>
+      <div className="sm:hidden bg-stone-950 px-4 py-1.5 text-[11px] text-stone-300 flex items-center gap-1">
+        <MapPin className="w-3 h-3 text-amber-400" />
+        Delivering to <span className="font-semibold text-amber-300">Indiranagar</span>
+        <span className="ml-auto text-stone-400">Free delivery over ₹499</span>
+      </div>
 
       {/* Main navbar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pr-6 sm:pr-8 lg:pr-10 py-3 flex items-center justify-between gap-4 overflow-visible">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pr-4 sm:pr-8 lg:pr-10 py-2.5 md:py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 md:gap-4 overflow-visible">
 
         {/* Logo */}
         <button
@@ -213,19 +219,8 @@ export const CustomerNavbar: React.FC<{
           </button>
         </nav>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-2 shrink-0">
-
-          {/* Mobile menu toggle */}
-          <button
-            onClick={() => setIsMobileMenuOpen(true)}
-            className="lg:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-100"
-            aria-label="Open menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          {/* Search */}
-          <div ref={searchRef} className="hidden md:flex items-center relative">
+        {/* Search */}
+        <div ref={searchRef} className="order-last flex w-full basis-full items-center relative md:order-none md:w-56 md:basis-auto lg:w-auto">
             <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -236,7 +231,7 @@ export const CustomerNavbar: React.FC<{
                 setSearchQuery(e.target.value);
                 if (activeCustomerTab !== 'products') setActiveCustomerTab('products');
               }}
-              className="pl-9 pr-3 py-2.5 text-sm rounded-xl bg-white/95 border border-stone-200 text-stone-800 placeholder-stone-400 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/20 w-64 shadow-sm transition-all duration-300"
+              className="pl-9 pr-3 py-2.5 text-base md:text-sm rounded-xl bg-white/95 border border-stone-200 text-stone-800 placeholder-stone-400 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/20 w-full md:w-56 lg:w-64 shadow-sm transition-all duration-300"
             />
             {searchQuery && (
               <button
@@ -276,67 +271,8 @@ export const CustomerNavbar: React.FC<{
             )}
           </div>
 
-          {/* Mobile nav panel */}
-          {isMobileMenuOpen && (
-            <div className="fixed inset-0 z-50 lg:hidden">
-              <div className="absolute inset-0 bg-slate-950/60" onClick={() => setIsMobileMenuOpen(false)} />
-              <div className="absolute top-0 left-0 right-0 bg-white shadow-xl p-4">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <img src={rilaLogo} alt="RILA Logo" className="h-8 w-auto rounded-md" />
-                    <span className="font-bold">RILA</span>
-                  </div>
-                  <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 rounded-md">
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="space-y-3">
-                  <div>
-                    <input
-                      type="text"
-                      placeholder="Search products..."
-                      value={searchQuery}
-                      onChange={(e) => { setSearchQuery(e.target.value); if (activeCustomerTab !== 'products') setActiveCustomerTab('products'); }}
-                      className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl bg-stone-50 border border-stone-200 text-stone-800 placeholder-stone-400"
-                    />
-                  </div>
-
-                  <nav className="flex flex-col gap-2">
-                    {navLinks.map((link) => (
-                      <button
-                        key={link.id}
-                        onClick={() => { setActiveCustomerTab(link.id as any); setIsMobileMenuOpen(false); }}
-                        className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-50"
-                      >
-                        {link.label}
-                      </button>
-                    ))}
-                  </nav>
-
-                  <div className="pt-3 border-t border-stone-200 mt-3">
-                    <button
-                      onClick={() => {
-                        if (currentUser) {
-                          setActiveCustomerTab('orders');
-                        } else {
-                          setIsLoginModalOpen(true);
-                        }
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className="w-full text-left px-3.5 py-2 rounded-lg text-sm font-medium text-stone-700 hover:bg-stone-50"
-                    >
-                      {currentUser ? 'My Orders' : 'Sign in / Register'}
-                    </button>
-
-                    <div className="mt-2 flex items-center gap-2">
-                      <button onClick={() => { setIsEmailLogModalOpen(true); setIsMobileMenuOpen(false); }} className="px-3 py-2 rounded-lg bg-stone-100 text-sm">Email Logs</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+        {/* Right Actions */}
+        <div className="order-2 ml-auto flex items-center gap-1.5 shrink-0 md:order-none md:ml-0 md:gap-2">
           {/* Profile */}
           {currentUser ? (
             <div className="relative" ref={profileRef}>
@@ -411,99 +347,31 @@ export const CustomerNavbar: React.FC<{
             )}
           </button>
 
-          {/* Mobile menu toggle */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-stone-700 hover:bg-stone-100 rounded-xl transition"
-          >
-            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {
-        isMobileMenuOpen && (
-          <>
-            <div
-              className="fixed inset-0 bg-slate-950/40 z-30 lg:hidden"
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
-            <div className="absolute top-full left-0 right-0 bg-white/95 border-t border-stone-200 shadow-[0_18px_50px_-20px_rgba(15,23,42,0.35)] z-40 lg:hidden animate-fade-in backdrop-blur-xl">
-              <div className="p-4 space-y-1">
-                {/* Mobile search */}
-                <div className="relative mb-3">
-                  <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    placeholder="Search products..."
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      if (activeCustomerTab !== 'products') setActiveCustomerTab('products');
-                    }}
-                    className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition"
-                  />
-                </div>
-                {navLinks.map((link) => (
-                  <button
-                    key={link.id}
-                    onClick={() => { setActiveCustomerTab(link.id as any); setIsMobileMenuOpen(false); }}
-                    className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition ${activeCustomerTab === link.id
-                      ? 'bg-stone-950 text-amber-400 font-bold'
-                      : 'text-stone-700 hover:bg-stone-50'
-                      }`}
-                  >
-                    {link.label}
-                  </button>
-                ))}
-                <div className="pt-3 border-t border-stone-200">
-                  <p className="px-4 text-xs uppercase tracking-[0.24em] text-stone-500 mb-2">Browse Categories</p>
-                  <div className="grid grid-cols-2 gap-2 px-2">
-                    {categories.map((cat) => (
-                      <button
-                        key={cat.name}
-                        onClick={() => {
-                          setSelectedCategory(cat.name);
-                          setActiveCustomerTab('products');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-2 rounded-2xl bg-stone-50 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition"
-                      >
-                        {cat.label}
-                        {currentUser && (
-                          <div className="mt-2">
-                            <button
-                              onClick={() => { setActiveCustomerTab('account'); setIsMobileMenuOpen(false); }}
-                              className="w-full inline-flex items-center justify-center rounded-2xl bg-stone-950 text-white py-3 text-sm font-semibold hover:bg-stone-800 transition"
-                            >
-                              <User className="w-4 h-4" /> View Profile
-                            </button>
-                          </div>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    onClick={() => {
-                      if (currentUser) {
-                        setActiveCustomerTab('orders');
-                      } else {
-                        setActiveCustomerTab('login');
-                      }
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-stone-950 text-white py-3 text-sm font-semibold hover:bg-stone-800 transition"
-                  >
-                    <Heart className="w-4 h-4 text-rose-300" />
-                    View Wishlist {wishlistCount > 0 ? `(${wishlistCount})` : ''}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </>
-        )
-      }
-    </header >
+    </header>
+    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-stone-200 bg-white/95 px-1 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-stone-500 shadow-[0_-8px_24px_-20px_rgba(15,23,42,0.45)] backdrop-blur-xl lg:hidden">
+      <button onClick={() => setActiveCustomerTab('home')} className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[10px] font-semibold ${activeCustomerTab === 'home' ? 'text-amber-700' : ''}`} aria-current={activeCustomerTab === 'home' ? 'page' : undefined}>
+        <House className="h-5 w-5" /> Home
+      </button>
+      <button onClick={() => { setSelectedCategory('All'); setActiveCustomerTab('products'); }} className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[10px] font-semibold ${activeCustomerTab === 'products' ? 'text-amber-700' : ''}`} aria-current={activeCustomerTab === 'products' ? 'page' : undefined}>
+        <Store className="h-5 w-5" /> Shop
+      </button>
+      <button onClick={() => setActiveCustomerTab(currentUser ? 'orders' : 'login')} className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[10px] font-semibold ${activeCustomerTab === 'orders' ? 'text-amber-700' : ''}`} aria-current={activeCustomerTab === 'orders' ? 'page' : undefined}>
+        <PackageCheck className="h-5 w-5" /> Orders
+      </button>
+      <button onClick={() => setActiveCustomerTab(currentUser ? 'account' : 'login')} className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[10px] font-semibold ${activeCustomerTab === 'account' || activeCustomerTab === 'login' ? 'text-amber-700' : ''}`} aria-current={activeCustomerTab === 'account' || activeCustomerTab === 'login' ? 'page' : undefined}>
+        <User className="h-5 w-5" /> Account
+      </button>
+      <button onClick={() => setIsCartOpen(true)} className="relative flex min-h-12 flex-col items-center justify-center gap-1 text-[10px] font-semibold">
+        <span className="relative">
+          <ShoppingBag className="h-5 w-5" />
+          {cartItemCount > 0 && <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-stone-950">{cartItemCount}</span>}
+        </span>
+        Cart
+      </button>
+    </nav>
+    </>
   );
 };

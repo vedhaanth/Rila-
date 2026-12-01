@@ -80,7 +80,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-slate-950 text-amber-50 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 border-r border-amber-500/30 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 overflow-y-auto bg-slate-950 text-amber-50 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 border-r border-amber-500/30 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div>
           {/* Brand Header */}
@@ -164,8 +164,8 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar Header */}
-        <header className="bg-white border-b border-amber-200 px-6 py-3.5 flex items-center justify-between shadow-sm">
-          <div className="flex items-center gap-3">
+        <header className="bg-white border-b border-amber-200 px-3 sm:px-6 py-3.5 flex items-center justify-between gap-2 shadow-sm">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               onClick={() => setIsSidebarOpen(true)}
               className="lg:hidden p-2 text-slate-800 hover:bg-amber-50 rounded-xl"
@@ -173,7 +173,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               <Menu className="w-5 h-5" />
             </button>
 
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 text-[11px] text-slate-500 font-medium mb-0.5">
                 <span>Admin ERP</span>
                 <span className="text-slate-300">›</span>
@@ -182,13 +182,13 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               <h2 className="font-serif-display font-extrabold text-base text-slate-900 capitalize">
                 {menuItems.find(m => m.id === activeAdminTab)?.label || activeAdminTab}
               </h2>
-              <p className="text-[11px] text-slate-500 font-medium">
+              <p className="text-[11px] text-slate-500 font-medium truncate">
                 Managing <span className="font-bold text-amber-800">{activeAdminProfile?.business_name}</span> ({activeAdminId.toUpperCase()})
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <div className="hidden md:flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-1">
               {(['admin1', 'admin2'] as AdminId[]).map((adminId) => {
                 const isActive = activeAdminId === adminId;
@@ -238,7 +238,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 p-6 overflow-y-auto">
+        <main className="flex-1 min-w-0 p-3 sm:p-6 overflow-y-auto">
           {children}
         </main>
       </div>

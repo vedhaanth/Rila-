@@ -73,7 +73,7 @@ export function App() {
     <div className={`min-h-screen flex flex-col font-sans selection:bg-amber-600 selection:text-white ${theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.12),_transparent_30%),linear-gradient(180deg,_#fcfaf7_0%,_#f7efe4_100%)] text-slate-900'}`}>
       {/* Portal Routing */}
       {currentPortal === 'customer' ? (
-        <div className="flex-1 flex flex-col justify-between">
+        <div className="flex-1 flex flex-col justify-between pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
           <div>
             <CustomerNavbar products={allProducts} searchQuery={searchQuery} setSearchQuery={setSearchQuery} setSelectedCategory={setSelectedCategory} />
 

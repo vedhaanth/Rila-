@@ -112,10 +112,10 @@ export const ProductsPage: React.FC<{
       {/* Clean Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-4">
         <div>
-          <h1 className="font-serif-display text-2xl font-bold text-stone-900 tracking-tight">
+          <h1 className="font-serif-display text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">
             {selectedCategory === 'All' ? 'All Products' : selectedCategory}
           </h1>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="hidden sm:block text-xs text-stone-500 mt-0.5">
             Browse our curated selection of healthy &amp; quality products
           </p>
         </div>
@@ -143,14 +143,14 @@ export const ProductsPage: React.FC<{
       {/* Search, Filter & Sort Controls Bar */}
       <div className="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/80 p-3 sm:p-4 shadow-2xs flex flex-col lg:flex-row items-center justify-between gap-3 sm:gap-4 dark:bg-slate-950 dark:border-slate-700">
         {/* Search Bar */}
-        <div className="relative w-full sm:w-72">
+        <div className="relative hidden w-full sm:w-72 md:block">
           <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search products..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg bg-stone-50 border border-stone-200 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-stone-800 font-normal"
+            className="w-full pl-9 pr-3 py-2 sm:py-1.5 text-base sm:text-xs rounded-lg bg-stone-50 border border-stone-200 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-stone-800 font-normal"
           />
           {searchQuery && (
             <button
@@ -184,7 +184,7 @@ export const ProductsPage: React.FC<{
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="min-w-0 w-full sm:w-auto px-3 py-2 sm:py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 text-stone-800 font-medium focus:outline-none focus:border-stone-800"
+              className="min-w-0 w-full sm:w-auto px-3 py-2 sm:py-1.5 text-base sm:text-xs rounded-lg border border-stone-200 bg-stone-50 text-stone-800 font-medium focus:outline-none focus:border-stone-800"
             >
               <option value="featured">Featured / Popular</option>
               <option value="price-low">Price: Low to High</option>
@@ -249,13 +249,13 @@ export const ProductsPage: React.FC<{
           </div>
         </div>
       ) : isLoading ? (
-        <div className="grid grid-cols-1 min-[520px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 min-[520px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
           {Array.from({ length: 8 }).map((_, index) => (
             <div key={index} className="rounded-3xl border border-stone-200 bg-stone-100 p-4 animate-pulse dark:border-slate-700 dark:bg-slate-900" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 min-[520px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 min-[520px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
           {filteredProducts.map((p) => {
             const qty = getCartQuantity(p.product_id);
             const saved = isInWishlist(p.product_id);
@@ -287,7 +287,7 @@ export const ProductsPage: React.FC<{
                 {/* Image */}
                 <div
                   onClick={() => setSelectedProductForView(p)}
-                  className="cursor-pointer bg-stone-50 flex items-center justify-center h-40 sm:h-44 overflow-hidden border-b border-stone-100"
+                  className="cursor-pointer bg-stone-50 flex items-center justify-center h-32 sm:h-44 overflow-hidden border-b border-stone-100"
                 >
                   {p.image ? (
                     <img
@@ -307,7 +307,7 @@ export const ProductsPage: React.FC<{
                 </div>
 
                 {/* Body */}
-                <div className="min-w-0 p-3 sm:p-3.5 flex flex-col flex-1 gap-2.5">
+                <div className="min-w-0 p-2.5 sm:p-3.5 flex flex-col flex-1 gap-2.5">
                   <div>
                     <div className="flex items-center gap-1.5 mb-1">
                       <span className="veg-badge" title="Pure Veg" />
