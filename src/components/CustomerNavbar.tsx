@@ -152,14 +152,14 @@ export const CustomerNavbar: React.FC<{
         </button>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden xl:flex items-center gap-0">
           {navLinks.map((link) => {
             const isActive = activeCustomerTab === link.id;
             return (
               <button
                 key={link.id}
                 onClick={() => setActiveCustomerTab(link.id as any)}
-                className={`relative px-3.5 py-2 text-sm font-medium rounded-lg transition-colors ${isActive
+                className={`relative px-2 py-2 text-[13px] font-medium rounded-lg transition-colors ${isActive
                   ? 'text-stone-900 font-semibold bg-amber-50'
                   : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
                   }`}
@@ -175,7 +175,7 @@ export const CustomerNavbar: React.FC<{
           <div className="relative">
             <button
               onClick={() => setIsCategoryMenuOpen((open) => !open)}
-              className="relative px-3.5 py-2 text-sm font-medium rounded-lg transition-colors text-stone-600 hover:text-stone-900 hover:bg-stone-50 inline-flex items-center gap-1"
+              className="relative px-2 py-2 text-[13px] font-medium rounded-lg transition-colors text-stone-600 hover:text-stone-900 hover:bg-stone-50 inline-flex items-center gap-1"
             >
               Categories
               <ChevronDown className={`w-3.5 h-3.5 text-stone-400 transition-transform ${isCategoryMenuOpen ? 'rotate-180' : ''}`} />
@@ -207,7 +207,7 @@ export const CustomerNavbar: React.FC<{
                 setIsLoginModalOpen(true);
               }
             }}
-            className="relative px-3.5 py-2 text-sm font-medium rounded-lg transition-colors text-stone-600 hover:text-stone-900 hover:bg-stone-50 inline-flex items-center gap-2"
+            className="relative px-2 py-2 text-[13px] font-medium rounded-lg transition-colors text-stone-600 hover:text-stone-900 hover:bg-stone-50 inline-flex items-center gap-2"
           >
             <Heart className="w-4 h-4 text-rose-500" />
             <span>Wishlist</span>
@@ -220,7 +220,7 @@ export const CustomerNavbar: React.FC<{
         </nav>
 
         {/* Search */}
-        <div ref={searchRef} className="order-last flex w-full basis-full items-center relative md:order-none md:w-56 md:basis-auto lg:w-auto">
+        <div ref={searchRef} className="order-last flex w-full basis-full items-center relative md:order-none md:w-48 md:basis-auto xl:w-52 2xl:w-auto">
             <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -231,7 +231,7 @@ export const CustomerNavbar: React.FC<{
                 setSearchQuery(e.target.value);
                 if (activeCustomerTab !== 'products') setActiveCustomerTab('products');
               }}
-              className="pl-9 pr-3 py-2.5 text-base md:text-sm rounded-xl bg-white/95 border border-stone-200 text-stone-800 placeholder-stone-400 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/20 w-full md:w-56 lg:w-64 shadow-sm transition-all duration-300"
+              className="pl-9 pr-3 py-2.5 text-base md:text-sm rounded-xl bg-white/95 border border-stone-200 text-stone-800 placeholder-stone-400 focus:border-amber-400 focus:bg-white focus:ring-2 focus:ring-amber-400/20 w-full md:w-48 xl:w-52 2xl:w-64 shadow-sm transition-all duration-300"
             />
             {searchQuery && (
               <button
@@ -351,7 +351,7 @@ export const CustomerNavbar: React.FC<{
       </div>
 
     </header>
-    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-stone-200 bg-white/95 px-1 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-stone-500 shadow-[0_-8px_24px_-20px_rgba(15,23,42,0.45)] backdrop-blur-xl lg:hidden">
+    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-stone-200 bg-white/95 px-1 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-stone-500 shadow-[0_-8px_24px_-20px_rgba(15,23,42,0.45)] backdrop-blur-xl xl:hidden">
       <button onClick={() => setActiveCustomerTab('home')} className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[10px] font-semibold ${activeCustomerTab === 'home' ? 'text-amber-700' : ''}`} aria-current={activeCustomerTab === 'home' ? 'page' : undefined}>
         <House className="h-5 w-5" /> Home
       </button>

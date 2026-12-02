@@ -122,7 +122,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8EFE1] dark:bg-slate-950 py-12">
+    <div className="min-h-screen bg-[#F8EFE1] dark:bg-slate-950 py-6 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <button
           onClick={() => setActiveCustomerTab('home')}
@@ -131,9 +131,9 @@ export const LoginPage: React.FC = () => {
           <X className="w-4 h-4" /> Back to Home
         </button>
 
-        <div className="overflow-hidden rounded-[32px] bg-white shadow-[0_30px_60px_-24px_rgba(15,23,42,0.16)] dark:bg-slate-950">
+        <div className="overflow-hidden rounded-2xl sm:rounded-[32px] bg-white shadow-[0_30px_60px_-24px_rgba(15,23,42,0.16)] dark:bg-slate-950">
           <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="relative overflow-hidden bg-gradient-to-br from-stone-950 via-slate-900 to-amber-700 p-10 text-white flex flex-col justify-between gap-8 sm:p-12">
+            <div className="relative hidden overflow-hidden bg-gradient-to-br from-stone-950 via-slate-900 to-amber-700 p-10 text-white flex-col justify-between gap-8 sm:p-12 lg:flex">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.25),_transparent_30%)] opacity-90" />
               <div className="absolute -left-16 top-12 h-52 w-52 rounded-full bg-white/10 blur-3xl animate-float-slow" />
               <div className="absolute right-12 bottom-16 h-32 w-32 rounded-full bg-white/5 blur-3xl animate-pulse-soft" />
@@ -171,7 +171,7 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-8 sm:p-10 bg-white dark:bg-slate-950">
+            <div className="p-5 sm:p-10 bg-white dark:bg-slate-950">
               <div className="flex items-center justify-between gap-4 mb-8">
                 <div className="space-y-1">
                   <p className="text-sm font-semibold uppercase tracking-[0.28em] text-amber-500">

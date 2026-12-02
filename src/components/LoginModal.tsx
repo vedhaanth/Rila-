@@ -129,10 +129,10 @@ export const LoginModal: React.FC = () => {
     'w-full px-4 py-3 rounded-2xl border border-stone-200/90 bg-white/90 text-stone-900 text-sm font-medium placeholder-stone-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-400/25 transition shadow-[0_6px_16px_-10px_rgba(120,53,15,0.25)]';
 
   return (
-    <div id="login-modal-overlay" className="fixed inset-0 z-50 bg-[rgba(15,23,42,0.8)] backdrop-blur-xl flex items-center justify-center p-4">
-      <div className="w-full max-w-6xl overflow-hidden rounded-[32px] bg-white/95 shadow-[0_40px_120px_-40px_rgba(15,23,42,0.8)] backdrop-blur-xl border border-white/20 animate-scale-up dark:bg-slate-950/95 dark:border-slate-700">
+    <div id="login-modal-overlay" className="fixed inset-0 z-50 overflow-y-auto bg-[rgba(15,23,42,0.8)] backdrop-blur-xl flex items-start sm:items-center justify-center p-3 sm:p-4">
+      <div className="w-full max-w-6xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl sm:rounded-[32px] bg-white/95 shadow-[0_40px_120px_-40px_rgba(15,23,42,0.8)] backdrop-blur-xl border border-white/20 animate-scale-up dark:bg-slate-950/95 dark:border-slate-700">
         <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative overflow-hidden bg-gradient-to-br from-stone-950 via-slate-900 to-amber-700 p-10 text-white flex flex-col justify-between gap-8 sm:p-12">
+          <div className="relative hidden overflow-hidden bg-gradient-to-br from-stone-950 via-slate-900 to-amber-700 p-10 text-white flex-col justify-between gap-8 sm:p-12 lg:flex">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.25),_transparent_30%)] opacity-90" />
             <div className="absolute -left-16 top-12 h-52 w-52 rounded-full bg-white/10 blur-3xl animate-float-slow" />
             <div className="absolute right-12 bottom-16 h-32 w-32 rounded-full bg-white/5 blur-3xl animate-pulse-soft" />
@@ -168,8 +168,8 @@ export const LoginModal: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-8 sm:p-10 relative bg-white dark:bg-slate-950">
-            <div className="flex items-center justify-between gap-4 mb-8">
+          <div className="p-5 sm:p-10 relative bg-white dark:bg-slate-950">
+            <div className="flex items-center justify-between gap-4 mb-6 sm:mb-8">
               <div className="space-y-1">
                 <p className="text-sm font-semibold uppercase tracking-[0.28em] text-amber-500">{isRegisterMode ? 'New Account' : 'Sign In'}</p>
                 <h3 className="text-2xl font-bold text-stone-950 dark:text-white">{isRegisterMode ? 'Create your account' : 'Welcome back'}</h3>
