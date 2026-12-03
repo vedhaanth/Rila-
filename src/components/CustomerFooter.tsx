@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { Truck, Lock, Mail, Phone, MapPin, Sparkles, Heart, ShieldCheck } from 'lucide-react';
+import { Truck, Mail, Phone, MapPin, Leaf, FileText, CreditCard } from 'lucide-react';
+import rilaLogo from '../assets/images/rila_logo.jpg';
 
 export const CustomerFooter: React.FC = () => {
   const { setActiveCustomerTab, adminProfiles } = useApp();
@@ -12,34 +13,34 @@ export const CustomerFooter: React.FC = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           <div className="flex flex-col items-center">
             <div className="w-10 h-10 rounded-xl bg-stone-800 text-amber-400 border border-stone-700 flex items-center justify-center mb-2">
-              <Truck className="w-5 h-5 text-amber-400" />
+              <Truck aria-hidden="true" className="w-5 h-5 text-amber-400" />
             </div>
-            <h4 className="font-bold text-stone-100 mb-0.5">Express Delivery</h4>
-            <p className="text-[11px] text-stone-400">Fast, fresh & reliable</p>
+            <h4 className="font-bold text-stone-100 mb-0.5">Reliable Delivery</h4>
+            <p className="text-[11px] text-stone-400">Fast, dependable delivery to your doorstep</p>
           </div>
 
           <div className="flex flex-col items-center">
             <div className="w-10 h-10 rounded-xl bg-stone-800 text-amber-400 border border-stone-700 flex items-center justify-center mb-2">
-              <ShieldCheck className="w-5 h-5 text-amber-400" />
+              <FileText aria-hidden="true" className="w-5 h-5 text-amber-400" />
             </div>
-            <h4 className="font-bold text-stone-100 mb-0.5">Verified GST Invoices</h4>
-            <p className="text-[11px] text-stone-400">Auto tax compliant invoicing</p>
+            <h4 className="font-bold text-stone-100 mb-0.5">GST-Compliant Invoices</h4>
+            <p className="text-[11px] text-stone-400">Clear, tax-compliant invoices</p>
           </div>
 
           <div className="flex flex-col items-center">
             <div className="w-10 h-10 rounded-xl bg-stone-800 text-amber-400 border border-stone-700 flex items-center justify-center mb-2">
-              <Sparkles className="w-5 h-5 text-amber-400" />
+              <Leaf aria-hidden="true" className="w-5 h-5 text-amber-400" />
             </div>
-            <h4 className="font-bold text-stone-100 mb-0.5">Healthy Choice</h4>
-            <p className="text-[11px] text-stone-400">Quality you can trust</p>
+            <h4 className="font-bold text-stone-100 mb-0.5">Quality You Can Trust</h4>
+            <p className="text-[11px] text-stone-400">Carefully selected products from RILA</p>
           </div>
 
           <div className="flex flex-col items-center">
             <div className="w-10 h-10 rounded-xl bg-stone-800 text-amber-400 border border-stone-700 flex items-center justify-center mb-2">
-              <Lock className="w-5 h-5 text-amber-400" />
+              <CreditCard aria-hidden="true" className="w-5 h-5 text-amber-400" />
             </div>
-            <h4 className="font-bold text-stone-100 mb-0.5">Secure Payment</h4>
-            <p className="text-[11px] text-stone-400">UPI, Cards &amp; Net Banking</p>
+            <h4 className="font-bold text-stone-100 mb-0.5">Secure Payments</h4>
+            <p className="text-[11px] text-stone-400">Pay with UPI, cards or net banking</p>
           </div>
         </div>
       </div>
@@ -49,9 +50,7 @@ export const CustomerFooter: React.FC = () => {
         {/* Col 1 */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-700 text-white font-serif-display font-bold flex items-center justify-center text-base">
-              R
-            </div>
+            <img src={rilaLogo} alt="RILA logo" className="h-8 w-12 rounded-lg bg-white object-contain p-0.5" />
             <span className="font-serif-display font-bold text-base text-white tracking-tight">RILA STORE</span>
           </div>
           <p className="text-stone-400 leading-relaxed font-normal">

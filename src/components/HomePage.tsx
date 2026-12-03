@@ -1,15 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useApp } from '../context/AppContext';
 import { Product } from '../types';
 import { formatINR } from '../utils/currency';
+import { JellyShowcase } from './JellyShowcase';
 import {
   ArrowRight,
   ShoppingBag,
   Star,
-  Sparkles,
-  ShieldCheck,
-  Clock,
-  Award,
   Plus,
   Minus,
   Package
@@ -22,27 +19,6 @@ export const HomePage: React.FC<{
   const { setActiveCustomerTab, addToCart, setSelectedProductForView, cart, updateCartQuantity, setIsCheckoutOpen, currentUser } = useApp();
 
   const featuredProducts = products.filter((p) => (p.featured || p.rating >= 4.8) && p.image).slice(0, 8);
-  const heroCandidates = featuredProducts.length ? featuredProducts : products.filter((p) => p.image);
-  const [heroIndex, setHeroIndex] = useState(0);
-
-  useEffect(() => {
-    setHeroIndex(0);
-  }, [heroCandidates.length]);
-
-  useEffect(() => {
-    if (heroCandidates.length < 2) return;
-    const interval = window.setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % heroCandidates.length);
-    }, 5000);
-    return () => window.clearInterval(interval);
-  }, [heroCandidates.length]);
-
-  const heroProduct = heroCandidates[heroIndex];
-  const heroImage = heroProduct?.image || '';
-  const heroTitle = heroProduct?.product_name || '';
-  const heroHighlight = heroProduct?.category || '';
-  const heroDescription = heroProduct?.description || '';
-  const heroPrice = heroProduct ? formatINR(heroProduct.price) : '';
 
   const categories = [
     { name: 'Pure Ghee Sweets', sub: 'Motichoor & Mysore Pak' },
@@ -75,96 +51,12 @@ export const HomePage: React.FC<{
     setIsCheckoutOpen(true);
   };
 
-  const trustPills = [
-    { icon: ShieldCheck, label: 'FSSAI Certified' },
-    { icon: Award, label: 'No White Sugar' },
-    { icon: Clock, label: 'Fresh Daily Batch' }
-  ];
-
   return (
     <div className="space-y-8 sm:space-y-14 pb-8 bg-[#F8EFE1] dark:bg-slate-950">
-
-      {/* ─── HERO ─────────────────────────────────────────────────────── */}
-      <section className="px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 max-w-7xl mx-auto animate-fade-in">
-        <div className="relative overflow-hidden rounded-3xl sm:rounded-[32px] border border-stone-200 bg-white shadow-[0_30px_60px_-24px_rgba(15,23,42,0.16)]">
-          <div className="absolute inset-0 bg-gradient-to-br from-[#fff9f2] via-[#fff4e5] to-[#fff7ec] opacity-80" />
-          <div className="absolute right-16 top-12 w-44 h-44 rounded-full bg-amber-500/12 blur-3xl animate-float-slow" />
-          <div className="absolute left-8 bottom-10 w-24 h-24 rounded-full bg-stone-900/10 blur-3xl animate-float-slow animation-delay-2000" />
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 relative">
-            <div className="lg:col-span-7 p-5 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5 sm:space-y-6">
-              <div className="max-w-xl space-y-3 sm:space-y-4">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.26em] text-amber-700 shadow-sm">
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                  Discover Products You'll Love
-                </div>
-                <h1 className="font-serif-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#0f172a] leading-tight">
-                  Discover Products You'll Love
-                </h1>
-                <p className="max-w-2xl text-sm sm:text-base text-slate-700 dark:text-slate-100 leading-relaxed">
-                  Premium products, great value, and a shopping experience designed around you.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <button
-                  onClick={() => setActiveCustomerTab('products')}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-stone-950 via-stone-900 to-stone-800 px-5 sm:px-7 py-3 sm:py-3.5 text-sm font-semibold text-white shadow-[0_14px_40px_-18px_rgba(17,24,39,0.8)] transition hover:-translate-y-0.5"
-                >
-                  Shop Now
-                  <ArrowRight className="w-4 h-4 text-amber-400" />
-                </button>
-                <button
-                  onClick={() => setActiveCustomerTab('products')}
-                  className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-5 sm:px-7 py-3 sm:py-3.5 text-sm font-semibold text-stone-900 shadow-sm transition hover:border-amber-300 hover:text-amber-700"
-                >
-                  Explore Products
-                  <ArrowRight className="w-4 h-4 text-amber-500" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                {trustPills.map(({ icon: Icon, label }) => (
-                  <div key={label} className="rounded-2xl sm:rounded-3xl border border-stone-200 bg-white p-2.5 sm:p-4 text-[10px] sm:text-sm font-semibold text-slate-900 shadow-sm card-animated">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-2 text-amber-700 sm:mb-2">
-                      <Icon className="w-4 h-4 shrink-0" />
-                      {label}
-                    </div>
-                    <p className="hidden sm:block text-xs text-slate-700">Trusted quality in every order.</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 relative min-h-[220px] sm:min-h-[360px] lg:min-h-[440px] px-5 pb-5 pt-1 sm:px-10 sm:pt-12 sm:pb-10">
-              <div className="absolute -left-8 top-12 w-28 h-28 rounded-full bg-amber-500/10 blur-3xl animate-float-slow"></div>
-              <div className="absolute right-6 top-24 w-20 h-20 rounded-full bg-white/80 blur-3xl animate-float-slow animate-pulse-soft"></div>
-              <div className="relative h-full min-h-[220px] sm:min-h-0 rounded-2xl sm:rounded-[32px] overflow-hidden border border-white/20 shadow-[0_24px_60px_-30px_rgba(17,24,39,0.15)] bg-[#F5E9D9] backdrop-blur-xl">
-                {heroImage ? (
-                  <img
-                    key={heroImage}
-                    src={heroImage}
-                    alt={heroTitle}
-                    className="h-full w-full object-cover animate-scale-up"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <div className="h-full flex items-center justify-center text-slate-500">No hero image available</div>
-                )}
-                <div className="absolute inset-x-0 bottom-0 rounded-b-2xl sm:rounded-b-[32px] bg-gradient-to-t from-[#F5E9D9]/95 via-[#F5E9D9]/60 to-transparent p-4 sm:p-6">
-                  <div className="text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.3em] text-amber-700/90 mb-1 sm:mb-2">Featured selection</div>
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-sm text-slate-700">{heroTitle}</p>
-                      <p className="text-2xl font-bold text-slate-950">{heroHighlight}</p>
-                    </div>
-                    <div className="rounded-3xl bg-white px-4 py-2 text-sm font-semibold text-slate-950">{heroPrice}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <JellyShowcase
+        setActiveCustomerTab={setActiveCustomerTab}
+        setSelectedCategory={setSelectedCategory}
+      />
 
       {/* ─── CATEGORIES ───────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
@@ -254,7 +146,7 @@ export const HomePage: React.FC<{
       </section>
 
       {/* ─── FEATURED PRODUCTS ────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="jelly-products" className="scroll-mt-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-6">
           <div>
             <span className="text-amber-700 font-bold text-xs uppercase tracking-widest block">Handpicked Specialties</span>
